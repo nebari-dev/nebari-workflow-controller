@@ -82,24 +82,25 @@ def validate(request=Body(...)):
                         "persistentVolumeClaim"
                     ]["claimName"]
 
-        for template in request["request"]["object"]["spec"]["templates"]:
-            # check if any container or initContainer mounts disallowed subPath
-            if "volumeMounts" in template.get("container", {}):
-                if denyReason := find_invalid_volume_mount(
-                    template["container"]["volumeMounts"],
-                    volume_name_pvc_name_map,
-                    allowed_pvc_sub_paths_iterable,
-                ):
-                    return return_response(False, message=denyReason)
-
-            for initContainer in template.get("initContainers", []):
-                if "volumeMounts" in initContainer:
+        if "templates" in request["request"]["object"]["spec"]:
+            for template in request["request"]["object"]["spec"]["templates"]:
+                # check if any container or initContainer mounts disallowed subPath
+                if "volumeMounts" in template.get("container", {}):
                     if denyReason := find_invalid_volume_mount(
-                        initContainer["volumeMounts"],
+                        template["container"]["volumeMounts"],
                         volume_name_pvc_name_map,
                         allowed_pvc_sub_paths_iterable,
                     ):
                         return return_response(False, message=denyReason)
+
+                for initContainer in template.get("initContainers", []):
+                    if "volumeMounts" in initContainer:
+                        if denyReason := find_invalid_volume_mount(
+                            initContainer["volumeMounts"],
+                            volume_name_pvc_name_map,
+                            allowed_pvc_sub_paths_iterable,
+                        ):
+                            return return_response(False, message=denyReason)
 
         if request["request"]["object"]["metadata"].get("name"):
             log_msg = f"Allowing workflow to be created: {request['request']['object']['metadata']['name']}"
