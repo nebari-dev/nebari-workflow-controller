@@ -38,15 +38,14 @@ def sent_by_argo(workflow: dict):
         "workflows.argoproj.io/resubmitted-from-workflow",
     }
 
-    for managedField in workflow["metadata"]["managedFields"]:
+    for managedField in workflow.get("metadata", {}).get("managedFields", []):
         if managedField.get("manager", "") not in {"argo", "workflow-controller"}:
             continue
 
         for possible_label_added_by_argo in possible_labels_added_by_argo:
-            if (
-                "f:" + possible_label_added_by_argo
-                in managedField["fieldsV1"]["f:metadata"]["f:labels"]
-            ):
+            if "f:" + possible_label_added_by_argo in managedField.get(
+                "fieldsV1", {}
+            ).get("f:metadata", {}).get("f:labels", {}):
                 return possible_label_added_by_argo
 
     return None
