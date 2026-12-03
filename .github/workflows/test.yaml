@@ -3,8 +3,10 @@ name: "Tests"
 on:
   pull_request:
     paths:
-      - ".github/workflows/tests.yml"
+      - ".github/workflows/test.yaml"
       - "nebari_workflow_controller/**"
+      - "tests/**"
+      - "pyproject.toml"
   push:
     branches:
       - main
@@ -44,6 +46,8 @@ jobs:
 
       - name: "Setup Python"
         uses: actions/setup-python@v3
+        with:
+          python-version: ${{ matrix.python-version }}
 
       - name: "Install package"
         run: |
